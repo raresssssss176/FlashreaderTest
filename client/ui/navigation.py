@@ -56,6 +56,9 @@ class NavigationRouter(QWidget):
         self.bus.wpm_delta.connect(self._on_wpm_delta)
         self.bus.wpm_absolute.connect(self._on_wpm_absolute)
 
+        # Set by main.py once the GPIO driver has been probed.
+        self.gpio = None
+
         self._history = []
         self.stack.setCurrentIndex(HOME)
         self.home_screen.on_enter()
@@ -122,7 +125,7 @@ class NavigationRouter(QWidget):
 
     def apply_theme(self) -> None:
         from client.ui.theme import stylesheet
-        night = self.db.get_setting("night_mode", "false") == "true"
+        night = self.db.get_setting("night_mode", "true") == "true"
         app = self.window()
         app.setStyleSheet(stylesheet(night))
 
@@ -131,7 +134,8 @@ class NavigationRouter(QWidget):
         key = event.key()
         if key == Qt.Key.Key_Escape:
             self.go_back()
-        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter):
+        elif key in (Qt.Key.Key_Return, Qt.Key.Key_Enter, Qt.Key.Key_Space):
+            # SPATIU on the sketch: activates the highlighted entry.
             self._on_select()
         elif key == Qt.Key.Key_Up:
             self._on_wpm_delta(10)

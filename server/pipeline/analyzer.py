@@ -87,28 +87,50 @@ class PenaltyConfig:
 
 SENTENCE_END = {".", "!", "?", "...", "\u2026"}
 CLAUSE_MARK = {",", ";", ":", "-", "--"}
-CONJUNCTIONS = {"which", "although", "however", "whereas", "despite",
-                "nevertheless", "therefore", "unless", "whilst", "moreover"}
+# Single-token connectors that signal a clause boundary or a harder
+# logical relation ("although", "however", ...). Kept in both the
+# diacritic and the de-diacritic spelling, since Romanian .txt/.pdf
+# sources are inconsistent about keeping diacritics.
+CONJUNCTIONS = {
+    "care", "desi", "deși", "totusi", "totuși", "insa", "însă",
+    "deoarece", "fiindca", "fiindcă", "intrucat", "întrucât",
+    "asadar", "așadar", "dimpotriva", "dimpotrivă", "precum",
+    "cum", "incat", "încât", "incit", "măcar", "macar",
+}
 
 # Function words are never "rare" no matter how few times they appear.
+# Covers articles, pronouns, common prepositions/adverbs and the
+# high-frequency forms of "a fi" / "a avea". Each entry appears with and
+# without diacritics so the filter works whether or not the source text
+# kept them.
 STOPWORDS = {
-    "the", "and", "that", "have", "for", "not", "with", "you", "this", "but",
-    "his", "her", "hers", "they", "them", "their", "from", "she", "will",
-    "would", "there", "been", "were", "what", "when", "which", "who", "whom",
-    "into", "than", "then", "some", "could", "should", "other", "about",
-    "after", "before", "because", "over", "under", "just", "more", "most",
-    "such", "only", "very", "also", "even", "here", "your", "ours", "yours",
-    "himself", "herself", "itself", "themselves", "again", "once", "both",
-    "each", "does", "did", "had", "has", "was", "are", "is", "be", "being",
-    "having", "doing", "while", "where", "why", "how", "all", "any", "few",
-    "nor", "own", "same", "too", "can", "may", "might", "must", "shall",
-    "upon", "these", "those", "them", "him", "our", "its", "it", "as", "at",
-    "by", "of", "on", "or", "to", "in", "if", "so", "no", "do", "an", "a",
-    "never", "always", "every", "still", "though", "without", "through",
-    "against", "between", "around", "another", "myself", "yourself", "well",
-    "back", "down", "out", "up", "off", "away", "much", "many", "made", "make",
-    "said", "says", "know", "knew", "think", "thought", "like", "come", "came",
-    "went", "goes", "look", "looked", "time", "than", "were", "long", "little",
+    # articles & determiners
+    "un", "o", "unui", "unei", "unor", "niste", "niște",
+    "acest", "această", "aceasta", "acești", "acesti", "aceste",
+    "acel", "acea", "acei", "acele", "acela", "aceea", "aceia", "acelea",
+    "al", "a", "ai", "ale",
+    # personal / reflexive pronouns
+    "eu", "tu", "el", "ea", "noi", "voi", "ei", "ele",
+    "mine", "tine", "sine", "isi", "își", "se",
+    "imi", "îmi", "iti", "îți", "ii", "îi", "ne", "va", "vă", "le",
+    "mie", "tie", "ție", "lui", "lor",
+    # prepositions
+    "in", "în", "din", "la", "cu", "pe", "prin", "pentru",
+    "spre", "catre", "către", "fara", "fără", "despre", "dupa", "după",
+    "inainte", "înainte", "peste", "sub", "langa", "lângă",
+    "intre", "între", "printre", "asupra", "datorita", "datorită", "de",
+    # conjunctions / connectors
+    "si", "și", "sau", "dar", "iar", "ca", "daca", "dacă",
+    # adverbs & other function words
+    "nu", "mai", "foarte", "doar", "numai", "tot", "toate", "toti", "toți",
+    "tocmai", "acum", "atunci", "aici", "acolo", "asa", "așa",
+    "astfel", "unde", "cand", "când", "cum", "atat", "atât",
+    "asemenea", "chiar", "abia", "deja", "inca", "încă",
+    # "a fi" - to be
+    "sunt", "esti", "ești", "este", "e", "suntem", "sunteti", "sunteți",
+    "sint", "era", "erau", "fusese", "fost", "fiind", "fie",
+    # "a avea" - to have
+    "am", "are", "avem", "aveti", "aveți", "au", "avea", "aveau", "avut",
 }
 
 # Below this many words a book is too short for in-book rarity to mean

@@ -11,7 +11,9 @@ Screens override:
     hw_wpm_delta(d)   - potentiometer / mouse wheel
 """
 
-from PyQt6.QtWidgets import QPushButton, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import (QCheckBox, QPushButton, QSlider, QVBoxLayout,
+                             QWidget)
 
 from client.ui.widgets.nav_bar import NavBar
 
@@ -65,7 +67,17 @@ class BaseScreen(QWidget):
             self.focusPreviousChild()
 
     def focus_first(self) -> None:
-        for child in self.findChildren(QPushButton):
-            if child.isVisible() and child.isEnabled():
+        """
+        Focus the first real control. The back arrow is skipped on purpose:
+        landing there would mean a press of SELECT leaves the screen you
+        just opened.
+        """
+        back_button = self.nav_bar.btn_back if self.nav_bar else None
+        for child in self.findChildren(QWidget):
+            if child is back_button:
+                continue
+            if (child.isVisible() and child.isEnabled()
+                    and child.focusPolicy() != Qt.FocusPolicy.NoFocus
+                    and isinstance(child, (QPushButton, QCheckBox, QSlider))):
                 child.setFocus()
                 return

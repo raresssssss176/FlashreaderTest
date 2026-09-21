@@ -1,31 +1,36 @@
 """
 client/ui/theme.py
 
-One place for colours, sizes and the global stylesheet. Touch targets are
-kept at 48px minimum so they stay usable with a finger on a small screen.
+Monochrome by design: black and white only. The single exception is the
+focus letter in the reader, which stays red so the eye has one fixed
+anchor point on an otherwise neutral screen.
+
+Night mode is the default.
 """
 
 DARK = {
-    "bg": "#101014",
-    "surface": "#1B1B21",
-    "surface_alt": "#26262E",
-    "text": "#F2F2F5",
-    "text_dim": "#8A8A99",
-    "accent": "#00E676",
-    "accent_dim": "#00794A",
-    "danger": "#FF5252",
-    "pivot": "#FF3D57",
+    "bg": "#000000",
+    "surface": "#000000",
+    "surface_alt": "#1C1C1C",
+    "line": "#FFFFFF",
+    "line_dim": "#4A4A4A",
+    "text": "#FFFFFF",
+    "text_dim": "#9A9A9A",
+    "invert_bg": "#FFFFFF",
+    "invert_text": "#000000",
+    "pivot": "#E8102B",
 }
 
 LIGHT = {
-    "bg": "#FAFAF7",
+    "bg": "#FFFFFF",
     "surface": "#FFFFFF",
-    "surface_alt": "#ECECE6",
-    "text": "#15151A",
-    "text_dim": "#6A6A72",
-    "accent": "#00A85A",
-    "accent_dim": "#7FD3AC",
-    "danger": "#C62828",
+    "surface_alt": "#EFEFEF",
+    "line": "#000000",
+    "line_dim": "#B5B5B5",
+    "text": "#000000",
+    "text_dim": "#666666",
+    "invert_bg": "#000000",
+    "invert_text": "#FFFFFF",
     "pivot": "#D8002A",
 }
 
@@ -45,80 +50,95 @@ def stylesheet(night_mode: bool) -> str:
         font-family: "DejaVu Sans", "Segoe UI", Arial, sans-serif;
     }}
     QLabel#screenTitle {{
-        font-size: 22px;
+        font-size: 20px;
         font-weight: bold;
-        color: {c['text']};
+        letter-spacing: 2px;
+    }}
+    QLabel#groupTitle {{
+        font-size: 13px;
+        font-weight: bold;
+        letter-spacing: 2px;
+        color: {c['text_dim']};
+        border-bottom: 1px solid {c['line_dim']};
+        padding: 14px 0 4px 0;
     }}
     QLabel#hint {{
         color: {c['text_dim']};
         font-size: 13px;
     }}
+
+    /* Plain rectangles - no rounded corners, no fills. */
     QPushButton {{
-        background-color: {c['surface']};
+        background-color: {c['bg']};
         color: {c['text']};
         font-size: 18px;
-        border: 1px solid {c['surface_alt']};
-        border-radius: 10px;
+        border: 1px solid {c['line']};
+        border-radius: 0px;
         padding: 14px;
-        min-height: {TOUCH_HEIGHT - 28}px;
-    }}
-    QPushButton:hover {{
-        border-color: {c['accent']};
     }}
     QPushButton:focus {{
-        border: 2px solid {c['accent']};
-        background-color: {c['surface_alt']};
+        background-color: {c['invert_bg']};
+        color: {c['invert_text']};
     }}
     QPushButton:pressed {{
-        background-color: {c['accent']};
-        color: {c['bg']};
+        background-color: {c['invert_bg']};
+        color: {c['invert_text']};
     }}
-    QPushButton#primary {{
-        background-color: {c['accent']};
-        color: {c['bg']};
-        font-weight: bold;
+    QPushButton:disabled {{
+        color: {c['text_dim']};
+        border-color: {c['line_dim']};
     }}
     QPushButton#ghost {{
-        background-color: transparent;
-        border: 1px solid {c['surface_alt']};
+        border: 1px solid {c['line_dim']};
         font-size: 16px;
-        padding: 10px 14px;
+        padding: 8px 12px;
     }}
-    QPushButton#danger {{
-        background-color: transparent;
-        color: {c['danger']};
-        border: 1px solid {c['danger']};
+    QPushButton#icon {{
+        border: 1px solid {c['line_dim']};
+        font-size: 22px;
+        padding: 6px;
     }}
+    QPushButton#flat {{
+        border: none;
+        font-size: 24px;
+        padding: 4px 10px;
+    }}
+
     QScrollArea {{ border: none; }}
     QLineEdit {{
-        background-color: {c['surface']};
-        border: 1px solid {c['surface_alt']};
-        border-radius: 8px;
+        background-color: {c['bg']};
+        color: {c['text']};
+        border: 1px solid {c['line']};
+        border-radius: 0px;
         padding: 10px;
         font-size: 16px;
     }}
     QSlider::groove:horizontal {{
-        height: 8px;
-        background: {c['surface_alt']};
-        border-radius: 4px;
+        height: 2px;
+        background: {c['line_dim']};
     }}
     QSlider::handle:horizontal {{
-        background: {c['accent']};
-        width: 26px;
-        margin: -10px 0;
-        border-radius: 13px;
+        background: {c['text']};
+        width: 18px;
+        height: 18px;
+        margin: -9px 0;
+        border-radius: 0px;
     }}
-    QCheckBox {{ font-size: 17px; padding: 10px; }}
+    QCheckBox {{ font-size: 16px; padding: 8px 0; }}
+    QCheckBox::indicator {{
+        width: 18px; height: 18px;
+        border: 1px solid {c['line']};
+        background: {c['bg']};
+    }}
+    QCheckBox::indicator:checked {{
+        background: {c['text']};
+    }}
     QProgressBar {{
         background: {c['surface_alt']};
         border: none;
-        border-radius: 3px;
-        height: 6px;
+        height: 3px;
         text-align: center;
         color: transparent;
     }}
-    QProgressBar::chunk {{
-        background: {c['accent']};
-        border-radius: 3px;
-    }}
+    QProgressBar::chunk {{ background: {c['text']}; }}
     """

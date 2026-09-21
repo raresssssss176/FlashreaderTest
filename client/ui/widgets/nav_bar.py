@@ -1,8 +1,8 @@
 """
 client/ui/widgets/nav_bar.py
 
-Touch-friendly header with a real on-screen BACK button, so the whole
-device is testable without the physical hold-button.
+Header with a plain back arrow at top left. Holding the hardware button
+does the same thing; this is just the touch equivalent.
 """
 
 from PyQt6.QtCore import Qt
@@ -13,12 +13,13 @@ class NavBar(QWidget):
     def __init__(self, title: str, on_back, parent=None):
         super().__init__(parent)
         layout = QHBoxLayout(self)
-        layout.setContentsMargins(0, 0, 0, 8)
+        layout.setContentsMargins(0, 0, 0, 10)
         layout.setSpacing(10)
 
-        self.btn_back = QPushButton("\u2039  INAPOI", self)
-        self.btn_back.setObjectName("ghost")
-        self.btn_back.setFixedWidth(130)
+        self.btn_back = QPushButton("\u2190", self)
+        self.btn_back.setObjectName("flat")
+        self.btn_back.setFixedWidth(60)
+        self.btn_back.setToolTip("Inapoi (sau tine apasat butonul)")
         self.btn_back.clicked.connect(on_back)
         layout.addWidget(self.btn_back)
 
@@ -27,15 +28,16 @@ class NavBar(QWidget):
         self.title.setAlignment(Qt.AlignmentFlag.AlignCenter)
         layout.addWidget(self.title, 1)
 
-        # Keeps the title optically centred; screens can drop a button here.
+        # Balances the arrow so the title stays optically centred.
         self.slot = QWidget(self)
         self.slot_layout = QHBoxLayout(self.slot)
         self.slot_layout.setContentsMargins(0, 0, 0, 0)
-        self.slot.setFixedWidth(130)
+        self.slot.setFixedWidth(60)
         layout.addWidget(self.slot)
 
     def set_title(self, text: str) -> None:
         self.title.setText(text)
 
     def add_action(self, button: QPushButton) -> None:
+        self.slot.setFixedWidth(120)
         self.slot_layout.addWidget(button)

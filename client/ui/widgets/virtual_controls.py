@@ -29,7 +29,7 @@ class VirtualControls(QWidget):
         tag.setObjectName("hint")
         layout.addWidget(tag)
 
-        self.btn_select = QPushButton("\u25CF  SELECT", self)
+        self.btn_select = QPushButton("SELECT", self)
         self.btn_select.setObjectName("ghost")
         # press/release rather than clicked, so the hold timer works exactly
         # like the real button.
@@ -38,7 +38,7 @@ class VirtualControls(QWidget):
         self.btn_select.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         layout.addWidget(self.btn_select)
 
-        self.btn_hold = QPushButton("\u21BA  HOLD (back)", self)
+        self.btn_hold = QPushButton("HOLD = inapoi", self)
         self.btn_hold.setObjectName("ghost")
         self.btn_hold.clicked.connect(self.bus.back.emit)
         self.btn_hold.setFocusPolicy(Qt.FocusPolicy.NoFocus)

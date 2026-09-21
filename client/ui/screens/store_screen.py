@@ -91,8 +91,6 @@ class StoreScreen(BaseScreen):
         layout.addWidget(info, 1)
 
         action = QPushButton("DESCARCAT" if owned else "DESCARCA", row)
-        if not owned:
-            action.setObjectName("primary")
         action.setEnabled(not owned)
         action.setFixedWidth(150)
         action.clicked.connect(lambda _, b=book, btn=action: self._download(b, btn))

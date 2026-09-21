@@ -153,17 +153,16 @@ class ReaderScreen(BaseScreen):
         controls = QHBoxLayout()
         controls.setSpacing(8)
 
-        self.btn_back10 = QPushButton("\u23EA  10", self)
+        self.btn_back10 = QPushButton("\u00AB 10", self)
         self.btn_back10.setObjectName("ghost")
         self.btn_back10.clicked.connect(lambda: self.skip(-10))
         controls.addWidget(self.btn_back10)
 
-        self.btn_play = QPushButton("\u25B6  START", self)
-        self.btn_play.setObjectName("primary")
+        self.btn_play = QPushButton("START", self)
         self.btn_play.clicked.connect(self.toggle_pause)
         controls.addWidget(self.btn_play, 2)
 
-        self.btn_fwd10 = QPushButton("10  \u23E9", self)
+        self.btn_fwd10 = QPushButton("10 \u00BB", self)
         self.btn_fwd10.setObjectName("ghost")
         self.btn_fwd10.clicked.connect(lambda: self.skip(10))
         controls.addWidget(self.btn_fwd10)
@@ -195,7 +194,7 @@ class ReaderScreen(BaseScreen):
         self.display.set_font_size(int(self.db.get_setting("font_size", "56")))
         self.display.show_pivot = self.db.get_setting("focus_letter", "true") == "true"
         self.display.pivot_color = palette(
-            self.db.get_setting("night_mode", "false") == "true")["pivot"]
+            self.db.get_setting("night_mode", "true") == "true")["pivot"]
         self.hud.setVisible(self.db.get_setting("show_hud", "true") == "true")
         self.animations_on = self.db.get_setting("animations", "true") == "true"
         self.wpm.set_base(int(self.db.get_setting("base_wpm", "300")))
@@ -219,13 +218,13 @@ class ReaderScreen(BaseScreen):
         if not self.tokens or self.current_idx >= len(self.tokens):
             return
         self.paused = False
-        self.btn_play.setText("\u23F8  PAUZA")
+        self.btn_play.setText("PAUZA")
         self._schedule_next()
 
     def pause(self) -> None:
         self.paused = True
         self.timer.stop()
-        self.btn_play.setText("\u25B6  START")
+        self.btn_play.setText("START")
 
     def skip(self, amount: int) -> None:
         if not self.tokens:

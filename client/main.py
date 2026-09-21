@@ -31,17 +31,20 @@ def main() -> int:
     db = LocalDatabase()
 
     app = QApplication(sys.argv)
-    night = db.get_setting("night_mode", "false") == "true"
+    night = db.get_setting("night_mode", "true") == "true"
     app.setStyleSheet(stylesheet(night))
 
     bus = HardwareBus()
     router = NavigationRouter(bus=bus)
     router.resize(*WINDOW_SIZE)
 
-    # Real GPIO if we are on the Pi, silently skipped otherwise.
-    gpio = GpioAdapter(bus)
-    if gpio.available:
-        router.virtual_controls.setVisible(False)
+    # Real GPIO if we are on the Pi and the Testare group allows it.
+    gpio = None
+    if db.get_setting("gpio_enabled", "true") == "true":
+        gpio = GpioAdapter(bus)
+        if gpio.available:
+            router.virtual_controls.setVisible(False)
+    router.gpio = gpio
 
     # Camera stays off for local testing. To enable later:
     #   from client.core.eye_tracker import EyeTrackerThread
@@ -51,7 +54,8 @@ def main() -> int:
 
     router.show()
     exit_code = app.exec()
-    gpio.close()
+    if gpio:
+        gpio.close()
     return exit_code
 
 

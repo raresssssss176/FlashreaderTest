@@ -5,7 +5,7 @@ pydantic==2.10.4
 python-multipart==0.0.20
 pypdf==5.1.0
 requests==2.32.3
-
+python-dotenv==1.0.1
 # NLP. Without these the analyzer falls back to a regex tokenizer and the
 # server still runs, just with coarser instructions.
 spacy==3.8.2
