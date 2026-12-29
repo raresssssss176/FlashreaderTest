@@ -5,8 +5,8 @@ Stacked router. Owns the screen stack, the navigation history and the
 hardware bus, and keeps the virtual control strip pinned at the bottom.
 """
 
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QStackedWidget, QVBoxLayout, QWidget
+from PyQt6.QtCore import Qt, QTimer
+from PyQt6.QtWidgets import QMessageBox, QAbstractButton, QSlider, QScrollArea, QApplication, QStackedWidget, QVBoxLayout, QWidget
 
 from client.core.hardware import HardwareBus
 from client.db.database import LocalDatabase
@@ -51,6 +51,9 @@ class NavigationRouter(QWidget):
         self.virtual_controls.setVisible(show_virtual)
 
         # Physical controls -> whatever screen is on top
+        self.editing = None
+        self.bus.rotated.connect(self._rotate)
+        QApplication.instance().focusChanged.connect(self._focus_changed)
         self.bus.select.connect(self._on_select)
         self.bus.back.connect(self.go_back)
         self.bus.wpm_delta.connect(self._on_wpm_delta)
@@ -62,6 +65,8 @@ class NavigationRouter(QWidget):
         self._history = []
         self.stack.setCurrentIndex(HOME)
         self.home_screen.on_enter()
+        self.setStyleSheet("QSlider:focus, QCheckBox:focus { border: 2px solid #00aaff; }")
+        QTimer.singleShot(0, self.home_screen.focus_first)
 
     # ------------------------------------------------------------ navigation
     def current_screen(self):
@@ -72,6 +77,7 @@ class NavigationRouter(QWidget):
         if index == current:
             return
 
+        self._stop_edit()
         self.current_screen().on_leave()
         if remember:
             self._history.append(current)
@@ -83,11 +89,16 @@ class NavigationRouter(QWidget):
 
     def go_back(self) -> None:
         """Touch BACK button and the physical hold both land here."""
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            modal.reject()
+            return
         if not self._history:
             if self.stack.currentIndex() != HOME:
                 self.navigate_to(HOME, remember=False)
             return
 
+        self._stop_edit()
         self.current_screen().on_leave()
         previous = self._history.pop()
         self.stack.setCurrentIndex(previous)
@@ -101,7 +112,71 @@ class NavigationRouter(QWidget):
 
     # -------------------------------------------------------------- hardware
     def _on_select(self) -> None:
-        self.current_screen().hw_select()
+        modal = QApplication.activeModalWidget()
+        if modal is not None:
+            if isinstance(modal, QMessageBox) and isinstance(modal.focusWidget(), QAbstractButton):
+                modal.focusWidget().click()
+            return
+        widget = self.current_screen().focusWidget()
+        if self.stack.currentIndex() == READER:
+            self.current_screen().hw_select()
+        elif isinstance(widget, QSlider):
+            if self.editing is widget:
+                self._stop_edit()
+            else:
+                self._stop_edit()
+                self.editing = widget
+                self.previous_style = widget.styleSheet()
+                widget.setStyleSheet("QSlider { border: 2px solid #ff9800; }")
+        elif isinstance(widget, QAbstractButton):
+            widget.click()
+        else:
+            self.current_screen().focus_first()
+
+    def _stop_edit(self):
+        if self.editing is not None:
+            slider, self.editing = self.editing, None
+            slider.setStyleSheet(self.previous_style)
+
+    def _focus_changed(self, old, new):
+        if self.editing is not None and new is not self.editing:
+            self._stop_edit()
+
+    def _rotate(self, steps):
+        modal = QApplication.activeModalWidget()
+        if isinstance(modal, QMessageBox):
+            buttons = [b for b in modal.buttons() if b.isEnabled() and b.isVisible()]
+            if buttons:
+                i = buttons.index(modal.focusWidget()) if modal.focusWidget() in buttons else 0
+                buttons[(i + steps) % len(buttons)].setFocus()
+            return
+        if not steps or modal is not None:
+            return
+        screen = self.current_screen()
+        if self.stack.currentIndex() == READER:
+            screen.hw_wpm_delta(10 * steps)
+            return
+        if self.editing is not None:
+            slider = self.editing
+            slider.setValue(slider.value() + steps * slider.singleStep())
+            return
+        controls = [w for w in screen.findChildren(QWidget)
+                    if isinstance(w, (QAbstractButton, QSlider))
+                    and w.isVisible() and w.isEnabled()
+                    and w.focusPolicy() != Qt.FocusPolicy.NoFocus]
+        if not controls:
+            return
+        # Use screen coordinates so dynamically created list rows stay ordered.
+        controls.sort(key=lambda w: (w.mapTo(screen, w.rect().center()).y(),
+                                     w.mapTo(screen, w.rect().center()).x()))
+        current = screen.focusWidget()
+        index = controls.index(current) if current in controls else (-1 if steps > 0 else 0)
+        target = controls[(index + steps) % len(controls)]
+        target.setFocus(Qt.FocusReason.TabFocusReason)
+        for area in screen.findChildren(QScrollArea):
+            if area.widget() and area.widget().isAncestorOf(target):
+                area.ensureWidgetVisible(target, 10, 10)
+                break
 
     def _on_wpm_delta(self, delta: int) -> None:
         self.current_screen().hw_wpm_delta(delta)
@@ -143,3 +218,4 @@ class NavigationRouter(QWidget):
             self._on_wpm_delta(-10)
         else:
             super().keyPressEvent(event)
+
